@@ -1,6 +1,6 @@
 # AI Video Dubber (French → English, voice cloning)
 
-Dub a French video into English **with the original speaker's voice**, fully offline on your own computer. It's free, needs no GPU and uses no cloud APIs.
+Dub a French video into English **with the original speaker's voice**, on your own computer. It's free, needs no GPU and sends nothing to any online service: once the models are downloaded, everything runs offline.
 
 The pipeline separates the voice from the music, transcribes and translates the speech, re-speaks every line in English with a cloned voice, lines each line up with the original lip movements, and remixes everything back into the video. The output keeps the English dub as the default audio track, plus the original French track and English subtitles.
 
@@ -35,7 +35,7 @@ The pipeline separates the voice from the music, transcribes and translates the 
 - 🗣️ **Pronunciation control**: `{Displayed|Spoken}` lets the subtitles show *Guillaume* while the voice says *Ghee-yohm*.
 - 🎵 **Original soundtrack kept**: [Demucs](https://github.com/facebookresearch/demucs) removes the French voice and keeps the music and sound effects.
 - 🎚️ **Matched loudness**: the English voice gets the same level as the French one, and the mix is limited to −1 dBFS.
-- 📝 **Automatic transcription and pre-translation** with Whisper, with several fallback engines.
+- 📝 **Automatic transcription and pre-translation** with Whisper, running locally (no translation API), with several fallback engines.
 - 🔁 **Incremental**: fix a line in `en.srt` and re-run. Only the changed lines are regenerated; everything else comes from the cache.
 - 🪟 **No-terminal mode for Windows**: three `.bat` files install everything and run the pipeline with a log file.
 
@@ -70,6 +70,7 @@ flowchart LR
 - **Python**: 3.12 (the Windows launcher installs it for you through [uv](https://github.com/astral-sh/uv))
 - **Disk**: about 5 GB (PyTorch, XTTS-v2 ~1.8 GB, Whisper, Demucs)
 - **RAM**: 8 GB minimum, 16 GB recommended
+- **Internet**: only for the first run (Python packages and about 3 GB of models: XTTS-v2, Whisper, Demucs) and for YouTube URLs. After that, everything runs offline.
 - **GPU**: not needed. Everything runs on CPU; a 30-second clip takes roughly 5 to 15 minutes.
 - **ffmpeg**: either on your `PATH`, or provided automatically by the `imageio-ffmpeg` package
 
@@ -99,6 +100,7 @@ Everything printed on screen is also written to `journal.txt`. When a step finis
 python -m venv env && source env/bin/activate        # Windows: env\Scripts\activate
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 pip install coqui-tts faster-whisper openai-whisper demucs scipy soundfile imageio-ffmpeg
+pip install "transformers==5.0.0" six                    # XTTS-v2 breaks with newer transformers
 pip install "yt-dlp[default]" deno                     # only for YouTube URLs
 
 # 2. Prepare: separation + transcription + pre-translation
@@ -117,6 +119,8 @@ The working folder (`./doublage` by default, `--dossier` to change it) keeps eve
 > The command-line messages are in French. The options are listed in English below.
 
 ## Editing the translation: `en.srt`
+
+> ℹ️ The automatic translation comes from Whisper's built-in `translate` mode, running locally. It is literal and does not take line length into account, so reviewing it is where most of the quality comes from. You can rewrite the English yourself, or ask any translator or AI assistant and paste the result into `en.srt`, keeping the timestamps.
 
 `en.srt` is a standard subtitle file. Keep the timestamps and change the text:
 

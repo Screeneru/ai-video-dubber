@@ -793,40 +793,6 @@ def tidy(c):
     return compress_pauses(trim_silence(c, TTS_SR), TTS_SR)
 
 
-def slot_of(segs, i, total):
-    """Temps disponible pour la réplique i (0-based) : jusqu'au début de la suivante."""
-    s = segs[i]
-    nxt = segs[i + 1]["start"] if i + 1 < len(segs) else total
-    return max(s["end"] - s["start"], min(nxt, total) - s["start"] - 0.05, 0.3)
-
-
-def improve_takes(work, segs, clips, ref_for, total, max_tempo, redo=(), extra=2):
-    """Réplique trop longue pour tenir dans la durée d'origine même accélérée :
-    on fait d'autres prises et on garde la meilleure."""
-    clips = list(clips)
-    for i, (s, c) in enumerate(zip(segs, clips)):
-        slot = max(0.3, s["end"] - s["start"])         # durée de la réplique d'origine
-        if len(tidy(c)) / TTS_SR <= slot * max_tempo:
-            continue
-        text, ref = spoken(s["text"]), ref_for(s)
-        f = clip_file(work, ref, text)
-        marker = f.with_suffix(".prises")
-        if marker.exists() and (i + 1) not in redo and "all" not in redo:
-            continue            # déjà tenté lors d'un passage précédent : on garde la meilleure
-        log(f"Réplique {i + 1} trop longue ({len(tidy(c)) / TTS_SR:.1f}s pour {slot:.1f}s) : "
-            f"{extra} prise(s) de plus…")
-        takes = [c] + [say_en(text, ref) for _ in range(extra)]
-        lens = [len(tidy(t)) / TTS_SR for t in takes]
-        expected = len(text) / 15.0                    # ~15 caractères/s en anglais
-        ok = [k for k, d in enumerate(lens) if d >= 0.55 * expected] or list(range(len(takes)))
-        best = min(ok, key=lambda k: lens[k])          # la plus courte qui n'est pas tronquée
-        print(f"  prises : {', '.join(f'{d:.1f}s' for d in lens)} -> on garde {lens[best]:.1f}s")
-        clips[i] = takes[best]
-        save_wav(f, takes[best], TTS_SR)
-        marker.write_text(" ".join(f"{d:.2f}" for d in lens), encoding="utf-8")
-    return clips
-
-
 def place(segs, clips, total, max_tempo):
     """Cale chaque réplique sur son timing d'origine (accélère un peu si elle déborde)."""
     log("Calage des répliques sur le timing d'origine…")
@@ -1055,7 +1021,7 @@ def main():
             cmd_synth(args, work)
     except ModuleNotFoundError as e:
         sys.exit(f"✖ Module Python manquant ({e.name}). As-tu activé l'environnement ?\n"
-                 f"   source ~/doublage-env/bin/activate")
+                 f"   Windows : env\\Scripts\\activate   |   Linux/macOS : source env/bin/activate")
     except subprocess.CalledProcessError as e:
         sys.exit(f"✖ La commande a échoué (code {e.returncode}) : {' '.join(map(str, e.cmd))[:300]}")
 

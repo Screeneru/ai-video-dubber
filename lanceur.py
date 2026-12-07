@@ -1,7 +1,7 @@
 """Lanceur du doublage : installe l'environnement puis enchaîne les étapes, avec un journal.
 
   python lanceur.py preparer   installe PyTorch (CPU), XTTS, Whisper, Demucs, ffmpeg
-                               puis sépare la voix et transcrit la pub
+                               puis sépare la voix et transcrit la vidéo
   python lanceur.py doubler    génère la voix anglaise clonée et remonte la vidéo
   python lanceur.py tout       preparer puis doubler d'un coup (traduction automatique) ;
                                avec ATTENTE_RELECTURE=30, attend jusqu'à 30 min une traduction
