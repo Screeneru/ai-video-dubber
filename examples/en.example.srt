@@ -1,0 +1,11 @@
+1
+00:00:00,500 --> 00:00:03,200
+[A] Hi, I'm {Guillaume|Ghee-yohm}, and today we're testing the new bike.
+
+2
+00:00:03,600 --> 00:00:05,100
+[B] {No, it's mine.|No it's mine.}
+
+3
+00:00:05,400 --> 00:00:08,000
+[A] Fine. Then I'll take the red one!
