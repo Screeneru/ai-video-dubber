@@ -1,0 +1,22 @@
+# Python environment and caches
+env/
+.venv/
+__pycache__/
+*.pyc
+
+# Working data and results (videos, audio, generated clips)
+travail/
+doublage/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.avi
+*.m4v
+*.wav
+
+# Launcher logs and status markers
+journal.txt
+etape_ok.txt
+erreur.txt
+indice.txt
